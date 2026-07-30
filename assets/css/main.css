@@ -220,11 +220,19 @@ p { text-wrap: pretty; }
   .nav-toggle { display: flex; }
   .mobile-nav.open ~ .nav-toggle { }
   .nav.open {
-    display: flex; position: fixed; inset: 72px 0 0; background: var(--ink);
+    display: flex; position: fixed; top: 72px; left: 0; right: 0;
+    height: calc(100vh - 72px); height: calc(100dvh - 72px); z-index: 90;
+    background: var(--ink);
     flex-direction: column; align-items: stretch; gap: 0; padding: 20px var(--gutter);
     overflow-y: auto;
   }
   .nav.open a { padding: 18px 4px; font-size: 1.3rem; font-family: var(--f-display); color: var(--paper); border-bottom: 1px solid var(--line-dark); }
+  .nav.open .nav-lang {
+    display: flex; gap: 8px; margin-top: auto; padding-top: 24px;
+    font-family: var(--f-mono); font-size: .95rem;
+  }
+  .nav.open .nav-lang a { border: 0; padding: 8px 14px; border-radius: 4px; font-family: var(--f-mono); font-size: .95rem; color: var(--fog-2); }
+  .nav.open .nav-lang a[aria-current="true"] { color: var(--paper); background: var(--steel); }
 }
 
 /* ---------- Hero ---------- */
