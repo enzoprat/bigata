@@ -4,6 +4,14 @@
 (function () {
   "use strict";
 
+  /* ---------- i18n helper (falls back to given text) ---------- */
+  function T(key, fb) {
+    var api = window.BigataI18n;
+    if (!api) return fb;
+    var v = api.tr(key, api.lang());
+    return v != null ? v : fb;
+  }
+
   /* ---------- Mobile nav ---------- */
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.getElementById("primary-nav");
@@ -146,7 +154,7 @@
       const slice = rows.slice((page - 1) * perPage, page * perPage);
 
       tbody.innerHTML = slice.map(cfg.rowTpl).join("");
-      if (countEl) countEl.textContent = rows.length + " " + (rows.length === 1 ? cfg.unit : cfg.unitPlural);
+      if (countEl) countEl.textContent = rows.length + " " + T(rows.length === 1 ? cfg.unitKey : cfg.unitKeyPlural, rows.length === 1 ? cfg.unit : cfg.unitPlural);
       if (empty) empty.hidden = rows.length !== 0;
       root.hidden = rows.length === 0;
 
@@ -154,14 +162,14 @@
         if (pages <= 1) {
           pager.innerHTML = "";
         } else {
-          let html = `<button ${page === 1 ? "disabled" : ""} data-go="prev" aria-label="Previous page">Prev</button>`;
+          let html = `<button ${page === 1 ? "disabled" : ""} data-go="prev" aria-label="Previous page">${T("tbl.prev", "Prev")}</button>`;
           const win = 5;
           let s = Math.max(1, page - 2);
           let e = Math.min(pages, s + win - 1);
           s = Math.max(1, e - win + 1);
           for (let i = s; i <= e; i++)
             html += `<button data-go="${i}" ${i === page ? 'aria-current="true"' : ""}>${i}</button>`;
-          html += `<button ${page === pages ? "disabled" : ""} data-go="next" aria-label="Next page">Next</button>`;
+          html += `<button ${page === pages ? "disabled" : ""} data-go="next" aria-label="Next page">${T("tbl.next", "Next")}</button>`;
           pager.innerHTML = html;
         }
       }
@@ -190,6 +198,8 @@
         root.scrollIntoView({ behavior: "smooth", block: "start" });
       });
 
+    document.addEventListener("i18n:changed", render);
+
     render();
   }
 
@@ -200,6 +210,8 @@
     perPage: 12,
     unit: "capability",
     unitPlural: "capabilities",
+    unitKey: "tbl.cap.one",
+    unitKeyPlural: "tbl.cap.many",
     searchKeys: ["pn", "designation", "oem", "ata"],
     rowTpl: (r) => `
       <tr>
@@ -220,6 +232,8 @@
     perPage: 12,
     unit: "reference",
     unitPlural: "references",
+    unitKey: "tbl.ref.one",
+    unitKeyPlural: "tbl.ref.many",
     searchKeys: ["pn", "designation"],
     rowTpl: (r) => `
       <tr>
@@ -228,7 +242,7 @@
         <td>${r.stock}</td>
         <td><span class="badge ${r.condition === "NEW" ? "badge--new" : "badge--oh"}">${r.condition}</span></td>
         <td>${r.trace}</td>
-        <td><a class="link-arrow btn--sm" href="contact.html?intent=spare-parts">Request quote</a></td>
+        <td><a class="link-arrow btn--sm" href="contact.html?intent=spare-parts">${T("tbl.reqquote", "Request quote")}</a></td>
       </tr>`,
   });
 
