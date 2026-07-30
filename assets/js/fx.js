@@ -32,9 +32,9 @@
     wrap.id = "mission-loader";
     wrap.setAttribute("aria-hidden", "true");
     wrap.appendChild(el("div", "loader-core",
-      '<img src="assets/img/logo-mark.png" alt="" width="54" height="54">' +
+      '<img src="assets/img/logo-brand-light.png" alt="" width="150" height="81" style="height:48px;width:auto">' +
       '<div class="loader-bar"></div>' +
-      '<div class="loader-txt">Initializing <b>certified MRO</b> interface</div>'
+      '<div class="loader-txt">Initialisation de l\'interface <b>MRO certifiée</b></div>'
     ));
     document.body.appendChild(wrap);
     document.body.style.overflow = "hidden";
