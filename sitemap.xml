@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.bigata.net/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.bigata.net/aviation-mro/</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.bigata.net/capabilities/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.bigata.net/inventory/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.bigata.net/logistics/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.bigata.net/industry/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.bigata.net/certifications/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.bigata.net/about/</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.bigata.net/career/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.bigata.net/contact/</loc><changefreq>yearly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.bigata.net/fire-extinguisher-mro/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.bigata.net/oxygen-systems-mro/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.bigata.net/evacuation-equipment-mro/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.bigata.net/hydrostatic-test-cylinder-requalification/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+</urlset>

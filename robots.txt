@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /legal-notice.html
+Disallow: /terms.html
+Disallow: /eu-cofinancing.html
+
+Sitemap: https://www.bigata.net/sitemap.xml

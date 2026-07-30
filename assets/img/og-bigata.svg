@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#0B1420"/>
+  <g stroke="#24313F" stroke-width="1">
+    <path d="M0 44h1200M0 88h1200M0 132h1200M0 176h1200M0 220h1200M0 264h1200M0 308h1200M0 352h1200M0 396h1200M0 440h1200M0 484h1200M0 528h1200M0 572h1200"/>
+    <path d="M44 0v630M88 0v630M132 0v630M176 0v630M220 0v630M264 0v630M308 0v630M352 0v630M396 0v630M440 0v630M484 0v630M528 0v630M572 0v630M616 0v630M660 0v630M704 0v630M748 0v630M792 0v630M836 0v630M880 0v630M924 0v630M968 0v630M1012 0v630M1056 0v630M1100 0v630M1144 0v630"/>
+  </g>
+  <g transform="translate(90,250)">
+    <rect x="0" y="0" width="64" height="64" rx="8" stroke="#E4471E" stroke-width="2.5" fill="none"/>
+    <path d="M32 10l20 12v22L32 56 12 44V22z" stroke="#F5F3EE" stroke-width="2.5" fill="none"/>
+    <circle cx="32" cy="32" r="7.5" fill="#E4471E"/>
+  </g>
+  <text x="180" y="292" fill="#F5F3EE" font-family="Archivo, Arial" font-weight="800" font-size="52">ATELIERS BIGATA</text>
+  <text x="182" y="320" fill="#7C8794" font-family="monospace" font-size="18" letter-spacing="6">SAFETY EQUIPMENT MRO SINCE 1942</text>
+  <text x="90" y="410" fill="#F5F3EE" font-family="Archivo, Arial" font-weight="700" font-size="40">Aircraft safety equipment MRO,</text>
+  <text x="90" y="458" fill="#F5F3EE" font-family="Archivo, Arial" font-weight="700" font-size="40">spare parts and logistics.</text>
+  <g font-family="monospace" font-size="16" fill="#AEB6C0">
+    <text x="90" y="540">EASA PART 145</text>
+    <text x="290" y="540">FAA PART 145</text>
+    <text x="480" y="540">ISO 9001 · EN 9110/9120</text>
+    <text x="800" y="540">US DOT · RIN C968</text>
+  </g>
+  <rect x="90" y="556" width="1020" height="2" fill="#E4471E"/>
+</svg>
