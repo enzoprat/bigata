@@ -5,10 +5,10 @@
 /* ---------- Tokens ---------- */
 :root {
   /* Surfaces */
-  --ink:      #0B1420;   /* deep blue-black */
-  --graphite: #16202C;
-  --steel:    #24313F;
-  --steel-2:  #2E3E4E;
+  --ink:      #2B3070;   /* Bigata emblem navy (bleu de marque) */
+  --graphite: #20264F;   /* navy profond, pour dégradés */
+  --steel:    #39407E;   /* navy clair, surfaces sombres */
+  --steel-2:  #464DA0;
   --paper:    #F5F3EE;   /* off-white */
   --paper-2:  #ECE8DF;
   --white:    #FFFFFF;
