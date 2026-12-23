@@ -111,6 +111,166 @@
     new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { $$("img", journey).forEach((i) => { i.loading = "eager"; }); o.disconnect(); } }, { rootMargin: "900px" }).observe(journey);
   }
 
+  /* ---------- Montee en altitude : pilotee par le defilement ---------- */
+  const ascent = $("[data-ascent]");
+  if (ascent && !calm && innerHeight > 540) {
+    ascent.classList.add("live");
+    const high = $(".asc-high", ascent), clouds = $$(".asc-cloud", ascent), deck = $(".asc-deck", ascent), ground = $(".asc-ground", ascent), plane = $(".asc-plane", ascent);
+    const steps = $$("li", ascent), bars = $$(".asc-bars i", ascent), alt = $("[data-alt]", ascent), air = $("[data-air]", ascent), temp = $("[data-temp]", ascent), left = $("[data-left]", ascent);
+    const base = [1500, 3900, 6600, 9300], ease = (x) => x * x * (3 - 2 * x), part = (p, a, b) => ease(clamp((p - a) / (b - a), 0, 1));
+    let goal = 0, now = 0, active = -1, running = false, clock = 0;
+    const paint = () => {
+      const h = 12000 * part(now, 0.1, 0.56) - 9000 * part(now, 0.78, 1), k = h / 12000, view = innerHeight, small = innerWidth <= 760;
+      high.style.opacity = clamp((h - 1500) / 9000, 0, 1);
+      deck.style.opacity = clamp((h - 7500) / 3500, 0, 1);
+      ground.style.transform = `translate3d(0,${Math.min(110, h / 22)}%,0)`;
+      clouds.forEach((c, i) => { c.style.transform = `translate3d(0,${clamp((h - base[i]) / 21, -120, 120)}%,0)`; });
+      const nose = 9 * (part(now, 0.09, 0.18) - part(now, 0.44, 0.58)) - 5 * (part(now, 0.78, 0.84) - part(now, 0.94, 1));
+      plane.style.transform = `translate3d(0,${-view * (small ? 0.06 : 0.13) * Math.min(1, k * 3)}px,0) rotate(${nose}deg)`;
+      ascent.classList.toggle("air", h > 250);
+      alt.textContent = number(Math.round(h / 50) * 50);
+      air.textContent = Math.round((h <= 11000 ? (1 - 2.25577e-5 * h) ** 5.25588 : 0.22336 * Math.exp((11000 - h) / 6341.62)) * 100) + (lang === "en" ? "%" : "\u00a0%");
+      temp.textContent = String(Math.round(Math.max(-56.5, 15 - 0.0065 * h))).replace("-", "\u2212") + "\u00a0°C";
+    };
+    const draw = () => {
+      now += (goal - now) * 0.12;
+      if (Math.abs(goal - now) < 0.0004) now = goal;
+      paint();
+      running = now !== goal;
+      if (running) requestAnimationFrame(draw);
+    };
+    const enter = (n) => {
+      active = n;
+      steps.forEach((s, i) => s.classList.toggle("on", i === n));
+      ascent.classList.toggle("lost", n === 2);
+      ascent.classList.toggle("masks", n === 3);
+      clearInterval(clock);
+      if (n !== 2) return;
+      let s = 15;
+      left.textContent = s;
+      clock = setInterval(() => { left.textContent = --s; if (s <= 0) clearInterval(clock); }, 1000);
+    };
+    paint();
+    onFrame.push(() => {
+      const box = ascent.getBoundingClientRect();
+      if (box.bottom < -200 || box.top > innerHeight + 200) return;
+      const p = clamp(-box.top / (box.height - innerHeight), 0, 1), n = p < 0.16 ? 0 : p < 0.5 ? 1 : p < 0.76 ? 2 : 3, edge = [0, 0.16, 0.5, 0.76, 1];
+      bars.forEach((b, i) => b.style.setProperty("--f", clamp((p - edge[i]) / (edge[i + 1] - edge[i]), 0, 1) * 100 + "%"));
+      goal = p;
+      if (!running && goal !== now) { running = true; requestAnimationFrame(draw); }
+      if (n !== active) enter(n);
+    });
+  }
+
+  /* ---------- Banc d'essai : maintenir, viser la zone, relacher ---------- */
+  const bench = $("[data-bench]");
+  if (bench) {
+    const rig = $(".bench-rig", bench), go = $("[data-press]", bench), auto = $("[data-auto]", bench), voice = $(".bench-say", bench);
+    let p = 0, state = "idle", result = "", said = "idle", last = 0, since = 0, demo = false;
+    const say = (k) => { if (k !== said) { said = k; voice.textContent = $(`[data-say="${k}"]`, bench).textContent; } };
+    const room = () => { const now = voice.textContent; voice.style.minHeight = ""; let h = 0; $$("[data-say]", bench).forEach((m) => { voice.textContent = m.textContent; h = Math.max(h, voice.offsetHeight); }); voice.textContent = now; voice.style.minHeight = h + "px"; };
+    room(); document.fonts.ready.then(room); addEventListener("resize", room);
+    const leave = (k) => { result = k; state = k === "ok" ? "hold" : "down"; since = performance.now(); demo = false; go.classList.remove("down"); say(k === "ok" ? "hold" : k); };
+    const frame = (t) => {
+      const dt = Math.min(0.05, (t - last) / 1000);
+      last = t;
+      if (state === "up") {
+        p += dt * (p < 0.68 ? 0.38 : 0.19);
+        const good = p >= 0.76 && p <= 0.92;
+        say(p < 0.76 ? "up" : "zone");
+        rig.classList.toggle("in-zone", good);
+        if (demo && p >= 0.84) leave("ok"); else if (p >= 0.97) leave("high");
+      } else if (state === "hold") { if (t - since > 1900) { state = "down"; rig.classList.remove("in-zone"); } }
+      else if (state === "down") {
+        rig.classList.remove("in-zone");
+        p -= dt * (0.25 + p * 1.6);
+        if (p <= 0) { p = 0; state = "idle"; rig.classList.remove("busy"); if (result === "ok") { rig.classList.add("passed"); say("ok"); if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(40); } }
+      }
+      rig.style.setProperty("--p", clamp(p + (calm || !p ? 0 : Math.sin(t / 21) * 0.005 * p), 0, 1).toFixed(4));
+      rig.style.setProperty("--v", (0.08 + p * 0.8).toFixed(4));
+      if (state !== "idle") requestAnimationFrame(frame);
+    };
+    const press = () => { if (state !== "idle") return false; state = "up"; last = performance.now(); rig.classList.remove("passed"); rig.classList.add("busy"); requestAnimationFrame(frame); return true; };
+    const release = () => { if (state === "up" && !demo) leave(p < 0.76 ? "low" : p <= 0.92 ? "ok" : "high"); };
+    const watch = () => { demo = press(); };
+    const hold = () => { if (press()) go.classList.add("down"); };
+    let byKey = false;
+    go.addEventListener("pointerdown", (e) => { if (e.button) return; go.setPointerCapture(e.pointerId); hold(); });
+    ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach((n) => go.addEventListener(n, release));
+    go.addEventListener("contextmenu", (e) => e.preventDefault());
+    go.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) { byKey = true; hold(); } } });
+    go.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); release(); byKey = false; } });
+    go.addEventListener("click", (e) => { if (e.detail === 0 && !byKey) watch(); });
+    auto.addEventListener("click", watch);
+  }
+
+  /* ---------- Extincteur eclate : pilote par le defilement ---------- */
+  const unpack = $("[data-unpack]");
+  if (unpack && !calm && innerHeight > 540) {
+    unpack.classList.add("live");
+    const art = $(".unpack-art", unpack), steps = $$("li", unpack), bars = $$(".asc-bars i", unpack), smooth = (x) => x * x * (3 - 2 * x), part = (p, a, b) => smooth(clamp((p - a) / (b - a), 0, 1));
+    let goal = 0, now = 0, active = -1, running = false;
+    const draw = () => {
+      now += (goal - now) * 0.12;
+      if (Math.abs(goal - now) < 0.0004) now = goal;
+      art.style.setProperty("--e", (part(now, 0.1, 0.27) - part(now, 0.77, 0.88)).toFixed(4));
+      running = now !== goal;
+      if (running) requestAnimationFrame(draw);
+    };
+    onFrame.push(() => {
+      const box = unpack.getBoundingClientRect();
+      if (box.bottom < -200 || box.top > innerHeight + 200) return;
+      goal = clamp(-box.top / (box.height - innerHeight), 0, 1);
+      const n = goal < 0.17 ? 0 : goal < 0.38 ? 1 : goal < 0.58 ? 2 : goal < 0.8 ? 3 : 4, edge = [0, 0.17, 0.38, 0.58, 0.8, 1];
+      bars.forEach((b, i) => b.style.setProperty("--f", clamp((goal - edge[i]) / (edge[i + 1] - edge[i]), 0, 1) * 100 + "%"));
+      if (!running && goal !== now) { running = true; requestAnimationFrame(draw); }
+      if (n === active) return;
+      active = n;
+      steps.forEach((s, i) => { s.classList.toggle("on", i === n); art.classList.toggle("f" + i, i === n); });
+    });
+  }
+
+  /* ---------- 90 secondes : bouteille pleine ou vide ---------- */
+  const evac = $("[data-evac]");
+  if (evac) {
+    const stage = $(".ev-stage", evac), men = $$(".ev-man", evac), slide = $(".ev-slide", evac), clock = $("[data-clock]", evac), voice = $(".ev-say", evac);
+    let time = 0, full = true, last = 0, running = false, said = "ready", started = false;
+    const say = (k) => { if (k !== said) { said = k; voice.textContent = $(`[data-tell="${k}"]`, evac).textContent; } };
+    const spring = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2);
+    const put = (el, x, y, r, o) => { el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})`); el.style.opacity = o; };
+    const paint = () => {
+      const blown = full ? spring((time - 1.5) / 5.5) : 0, drop = full ? 0 : clamp((time - 1.5) / 4, 0, 1);
+      stage.classList.toggle("open", time > 0);
+      stage.classList.toggle("void", !full);
+      stage.classList.toggle("burst", full && time > 1 && time < 11);
+      stage.classList.toggle("late", !full && time >= 90);
+      slide.setAttribute("transform", full ? `translate(414 240) rotate(${(29 + (1 - blown) * 48).toFixed(2)}) scale(${blown.toFixed(3)} ${(0.3 + 0.7 * blown).toFixed(3)})` : `translate(414 240) rotate(${(60 + 28 * drop).toFixed(2)}) scale(${(0.42 * drop).toFixed(3)} .34)`);
+      men.forEach((m, i) => {
+        const start = 9 + i * 3.2, wait = full ? Math.max(0, (start - time) / 3.2) : i, on = time - start;
+        if (!full || on <= 0) { const x = 388 - wait * 25; put(m, x + (full || !time || time >= 90 ? 0 : Math.sin(time * 1.3 + i * 2) * 2.5), 240, 0, x < 100 ? 0 : 1); return; }
+        const u = Math.min(1, on / 6.5) ** 1.3;
+        if (u < 1) put(m, 420 + 440 * u, 236 + 244 * u, -24, 1); else put(m, 866 + (on - 6.5) * 70, 490 - Math.abs(Math.sin(on * 3.2)) * 5, 8, 1);
+      });
+      clock.textContent = Math.floor(time);
+      if (time > 0) say(full ? (time >= 90 ? "out" : time > 13 ? "go" : "blow") : time >= 90 ? "stuck" : "flat");
+    };
+    const step = (t) => {
+      time = Math.min(90, time + Math.min(0.05, (t - last) / 1000) * 7);
+      last = t;
+      paint();
+      running = time < 90;
+      if (running) requestAnimationFrame(step);
+    };
+    const play = (ok) => { started = true; full = ok; if (calm) { time = 90; paint(); if (ok) men.slice(0, 5).forEach((m, i) => put(m, [520, 650, 780, 960, 1080][i], [294, 366, 438, 490, 490][i], i < 3 ? -24 : 8, 1)); return; } time = 0; last = performance.now(); if (!running) { running = true; requestAnimationFrame(step); } };
+    const fit = () => $(".ev-art", evac).setAttribute("viewBox", innerWidth <= 760 ? "60 20 850 520" : "0 10 1200 530");
+    const room = () => { const now = voice.textContent; voice.style.minHeight = ""; let h = 0; $$("[data-tell]", evac).forEach((m) => { voice.textContent = m.textContent; h = Math.max(h, voice.offsetHeight); }); voice.textContent = now; voice.style.minHeight = h + "px"; };
+    fit(); room(); document.fonts.ready.then(room); addEventListener("resize", () => { fit(); room(); });
+    paint();
+    $("[data-open]", evac).addEventListener("click", () => play(true));
+    $("[data-empty-run]", evac).addEventListener("click", () => play(false));
+    if (!calm) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (!started) setTimeout(() => { if (!started) play(true); }, 900); } }, { threshold: 0.75 }).observe(stage);
+  }
+
   /* ---------- Galeries ---------- */
   $$("[data-film]").forEach((film) => {
     const track = $(".film-track", film), bar = $(".film-bar i", film), figures = $$("figure", film);
