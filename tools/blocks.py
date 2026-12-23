@@ -180,5 +180,13 @@ JOURNEY = ('<section class="journey" data-journey><div class="journey-stage"><h2
     for n, (p, t, d, _s) in enumerate(STEPS)) + '</ol><div class="journey-gauge" aria-hidden="true">' + GAUGE + '<div class="journey-states">' + "".join('<span>%s</span>' % s for *_x, s in STEPS)
     + '</div></div><div class="journey-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></section>')
 
-BRANDS = ["Airbus", "Airbus Helicopters", "Boeing", "Dassault Aviation", "Embraer", "Bombardier", "ATR", "Diamond Aircraft", "Piaggio Aerospace"]
-MARQUEE = '<div class="marquee" data-marquee><p>[[Agréés par||Approved by||Нас одобрили]]</p><div class="marquee-view"><ul>' + "".join("<li>%s</li>" % b for b in BRANDS) + '</ul><ul aria-hidden="true">' + "".join("<li>%s</li>" % b for b in BRANDS) + '</ul></div></div>'
+# Logos des constructeurs qui ont agree l'atelier : nom, fichier, largeur pour 100 de haut, hauteur affichee (meme surface visuelle)
+BRANDS = [('Airbus', 'airbus', 540, 34), ('Airbus Helicopters', 'airbus-helicopters', 359, 42), ('Boeing', 'boeing', 430, 38), ('Dassault Aviation', 'dassault', 358, 42), ('Embraer', 'embraer', 595, 32), ('Bombardier', 'bombardier', 171, 60), ('ATR', 'atr', 582, 33), ('Diamond Aircraft', 'diamond', 489, 36), ('Piaggio Aerospace', 'piaggio', 206, 55)]
+
+
+def logos(cls="", hidden=False):
+    items = "".join('<li><img src="~/img/logos/%s.svg" alt="%s" width="%d" height="100" style="--h:%d" decoding="async"></li>' % (f, "" if hidden else n, w, h) for n, f, w, h in BRANDS)
+    return '<ul class="logos%s"%s>%s</ul>' % (" " + cls if cls else "", ' aria-hidden="true"' if hidden else "", items)
+
+
+MARQUEE = '<div class="marquee" data-marquee><p>[[Agréés par||Approved by||Нас одобрили]]</p><div class="marquee-view">' + logos() + logos(hidden=True) + '</div></div>'
