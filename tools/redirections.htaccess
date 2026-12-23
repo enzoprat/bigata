@@ -1,0 +1,22 @@
+# Redirections a poser sur l'hebergement (Apache / OVH) le jour de la mise en ligne.
+# Les anciennes pages etaient en anglais : elles pointent vers la version anglaise.
+# Ce fichier n'a aucun effet tant qu'il n'est pas copie dans le .htaccess du site.
+RewriteEngine On
+RewriteRule ^about-us/?$ /en/about/ [R=301,L]
+RewriteRule ^(reference|film-bigata|so-proud-to-be-part-of-the-meggitt-family)/?$ /en/about/ [R=301,L]
+RewriteRule ^our-services/oxygen-systems/?$ /en/oxygen-systems-mro/ [R=301,L]
+RewriteRule ^our-services/extinguishers/?$ /en/fire-extinguisher-mro/ [R=301,L]
+RewriteRule ^our-services/(evacuation|inflatables)/?$ /en/evacuation-equipment-mro/ [R=301,L]
+RewriteRule ^our-services/stock/?$ /en/inventory/ [R=301,L]
+RewriteRule ^our-services/(145-076|uk-145-1684)/?$ /en/certifications/ [R=301,L]
+RewriteRule ^our-services/?.*$ /en/aviation-mro/ [R=301,L]
+RewriteRule ^(approvals|certificates)/?$ /en/certifications/ [R=301,L]
+RewriteRule ^contact-spare-parts/?$ /en/contact/?intent=spare-parts [R=301,L]
+RewriteRule ^jobs/?$ /career/ [R=301,L]
+RewriteRule ^mentions/?$ /legal-notice/ [R=301,L]
+RewriteRule ^cofinancement-europeen/?$ /eu-cofinancing/ [R=301,L]
+RewriteRule ^produit/([^/]+)/?$ /en/inventory/?q=$1 [R=301,L]
+RewriteRule ^(products|boutique|categorie-produit/.*)/?$ /en/inventory/ [R=301,L]
+RewriteRule ^(blog|news-events|hometest|test|test-3)/?$ /en/ [R=301,L]
+RewriteRule ^fr/?$ / [R=301,L]
+ErrorDocument 404 /404.html
